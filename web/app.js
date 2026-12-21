@@ -694,8 +694,8 @@ async function advance(base, mode, text) {
     if (!a.ids.length) {
       if (!a.answer && !a.lookups?.length) {
         a.answer = tr([
-          'I couldn’t find that in this guide. Try one of the areas below.',
-          '没有找到对应资料，可以看看已收录的地区。',
+          'I couldn’t find a match in this guide. Try the local name or browse the places I have.',
+          '这份指南里没找到匹配的地点。换个名字试试，或者看看已收录的地点。',
         ])
         a.browse = true
       }

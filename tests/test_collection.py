@@ -178,6 +178,23 @@ class Ingestion(TestCase):
         with self.assertRaises(ValueError):
             wiki_url(["a|b"])
 
+    def test_unresolved_sources_are_reported_together_and_never_partially_staged(self):
+        first = self.stage(venue())
+        collect.main(["apply", first], self.home)
+        before = current(self.home)
+        row = entity()
+        del row["claims"]["P17"]
+        data = {
+            "-1": {"title": "Moon Park", "missing": ""},
+            "Q101": row,
+            "Q102": {**entity(), "id": "Q102"},
+        }
+        spec = {**SPEC, "titles": ["Amber Bay", "Sun Park", "Moon Park"]}
+        with self.assertRaisesRegex(ValueError, r"unresolved title #3.*Q101 missing country"):
+            collect.stage(self.home, "base", spec, encode({"entities": data}))
+        self.assertEqual(current(self.home), before)
+        self.assertEqual(len(list((self.home / "review").glob("*.json"))), 1)
+
     def test_serial_sites_do_not_have_a_single_entrance(self):
         rows = [
             {

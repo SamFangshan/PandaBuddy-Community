@@ -73,13 +73,14 @@ class Rest(IsolatedAsyncioTestCase):
             self.assertEqual(r.json(), {"error": "invalid"})
 
     async def test_snapshot_and_trace(self):
-        a = await self.post("ask", question="Amber Bay confidential")
+        a = await self.post("ask", question="Plan a trip to Amber Bay", history=["confidential"])
         result = a.json()
         self.assertEqual(result["engine"], "local")
         self.assertEqual(len(result["ids"]), 4)
         plan = await self.post("plan", ids=result["ids"], count=2)
         self.assertEqual(len(plan.json()["days"]), 2)
         log = (self.home / "traces.jsonl").read_text()
+        self.assertNotIn("Amber Bay", log)
         self.assertNotIn("confidential", log)
         self.assertNotIn("reeds", log)
         self.assertIn(result["trace"], log)
@@ -101,6 +102,14 @@ class Rest(IsolatedAsyncioTestCase):
     async def test_bounded_service(self):
         with patch.object(self.state.heavy, "acquire", return_value=False):
             self.assertEqual((await self.post("ask", question="Amber Bay")).status_code, 503)
+
+    async def test_unlisted_venue_in_a_known_area(self):
+        question = "Directions to the “Starlight Gardens” in Amber Bay?"
+        result = await self.client.post("/api/search", json={"query": question})
+        self.assertEqual(result.json(), [])
+        reply = await self.post("ask", question=question)
+        self.assertEqual(reply.json()["ids"], [])
+        self.assertEqual(reply.json()["engine"], "local")
 
     async def test_export(self):
         plan = (await self.post("plan", ids=["reeds", "road"], count=1)).json()
@@ -156,6 +165,7 @@ class Protocol(IsolatedAsyncioTestCase):
                 self.assertTrue(all(t.annotations.readOnlyHint for t in tools))
                 for name, args in (
                     ("search_places", {"query": "Amber Bay"}),
+                    ("search_places", {"query": "Where is the ice rink in Amber Bay?"}),
                     ("check_evidence", {"place_id": "grove", "topic": "return"}),
                     ("route_preview", {"ids": ["reeds", "pier"], "count": 1}),
                 ):
@@ -164,7 +174,7 @@ class Protocol(IsolatedAsyncioTestCase):
                     obj = res.structuredContent or json.loads(res.content[0].text)
                     self.assertEqual(len(obj["snapshot"]), 64)
                     if name == "search_places":
-                        self.assertEqual(len(obj["result"]), 4)
+                        self.assertEqual(len(obj["result"]), 4 if args["query"] == "Amber Bay" else 0)
                     if name == "check_evidence":
                         self.assertEqual(obj["result"]["status"], "review")
                     if name == "route_preview":

@@ -87,7 +87,7 @@ python -m pip install -r requirements-dev.txt
 make check
 ```
 
-完整检查需要 Python、Make 和 Node.js。只跑 Python 可用 `python -B -m unittest discover` 和 `python -B evaluate.py --details`。虚构评测有 12 个可匹配问题、4 个应当查不到的问题、12 个证据判断和 6 个行程检查。结果只反映这些案例的行为。
+完整检查需要 Python、Make 和 Node.js。只跑 Python 可用 `python -B -m unittest discover` 和 `python -B evaluate.py --details`。虚构评测有 12 个可匹配问题、10 个应当查不到的问题、12 个证据判断和 6 个行程检查。可以试着查“琥珀湾有没有海洋馆”。资料里有这座城市，却没有海洋馆。[这个反例改变了检索方式](research/EVALUATION.md#when-the-city-matches-but-the-venue-doesnt)。结果只反映这些案例的行为。
 
 ## 许可
 

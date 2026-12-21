@@ -55,15 +55,25 @@ def values(entity, prop):
 
 def wikidata(payload, spec, checked):
     rows = payload["entities"]
+    issues = []
     if len(rows) != len(spec["titles"]):
-        raise ValueError("Missing title or duplicate alias. Inspect the list and retry.")
+        issues.append("title count differs, check redirects or duplicate aliases")
     for qid, entity in rows.items():
-        if (
-            not re.fullmatch(r"Q[1-9][0-9]*", qid)
-            or entity.get("id") != qid
-            or "Q148" not in [v["id"] for v in values(entity, "P17")]
-        ):
-            raise ValueError("Unresolved title or unexpected country. Check the article titles.")
+        if not re.fullmatch(r"Q[1-9][0-9]*", qid) or entity.get("id") != qid:
+            # Only echo the local argument number. Don't print remote text to a terminal.
+            title = entity.get("title")
+            number = spec["titles"].index(title) + 1 if title in spec["titles"] else None
+            issues.append(f"unresolved title #{number}" if number else "invalid entity ID")
+            continue
+        countries = [v["id"] for v in values(entity, "P17")]
+        if not countries:
+            issues.append(f"{qid} missing country (P17)")
+        elif "Q148" not in countries:
+            issues.append(f"{qid} outside the selected country")
+    if issues:
+        raise ValueError("Review this group before retrying. " + ". ".join(issues[:20]))
+
+    for qid, entity in rows.items():
 
         def label(part, *langs, entity=entity):
             table = entity.get(part, {})

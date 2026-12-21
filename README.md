@@ -99,7 +99,7 @@ python -m pip install -r requirements-dev.txt
 make check
 ```
 
-`make check` uses Python, Make and Node.js for syntax checks. For Python alone run `python -B -m unittest discover` and `python -B evaluate.py --details`. The regression set includes 12 positive searches, 4 absent queries, 12 evidence decisions and 6 route checks. These are fictional cases. They say nothing about live travel coverage or general model accuracy.
+`make check` uses Python, Make and Node.js for syntax checks. For Python alone run `python -B -m unittest discover` and `python -B evaluate.py --details`. The fictional regression set includes 12 positive searches, 10 absent queries, 12 evidence decisions and 6 route checks. Try asking for a planetarium in Amber Bay. The city is in the guide, but that venue is missing. [See how the test changed the search](research/EVALUATION.md#when-the-city-matches-but-the-venue-doesnt). These checks measure behaviour on the fixtures only.
 
 ## License
 

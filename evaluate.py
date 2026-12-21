@@ -24,7 +24,18 @@ QUERIES = [
     ("A river in Amber Bay", "pier"),
 ]
 # A retrieval miss is a different test from withholding an expired or disputed claim.
-UNMATCHED = ("How much is a SIM?", "What is the weather?", "机场售票窗口", "Show me the brass tower.")
+UNMATCHED = (
+    "How much is a SIM?",
+    "What is the weather?",
+    "机场售票窗口",
+    "Show me the brass tower.",
+    "Is there a planetarium in Amber Bay?",
+    "蓝谷的「天空乐园」在哪里？",
+    "Where is the Copper Museum in Blue Hollow?",
+    "琥珀湾有琉璃博物馆吗？",
+    "Can I get to “Paper Garden” in Blue Hollow?",
+    "Amber Bay cinema",
+)
 CLAIMS = [
     ("reeds", "booking", 0, "supported"),
     ("reeds", "transport", 0, "supported"),
@@ -108,14 +119,14 @@ def evaluate():
         ],
         "route_invariants": [sum(trips), len(trips)],
     }
-    return {"set": "fictional-v1", "scores": scores, "retrieval": runs, "claims": claims, "routes": trips}
+    return {"set": "fictional-v2", "scores": scores, "retrieval": runs, "claims": claims, "routes": trips}
 
 
 def meets_floor(scores):
     required = {
         "retrieval_hit_at_1": 10,
         "retrieval_hit_at_3": 12,
-        "no_matches": 4,
+        "no_matches": len(UNMATCHED),
         "evidence_decisions": 12,
         "route_invariants": 6,
     }

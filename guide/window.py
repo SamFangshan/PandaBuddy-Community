@@ -117,6 +117,11 @@ _COUNT = re.compile(
 )
 
 
+def without_dates_or_duration(text):
+    """Dates and trip lengths aren't search terms for a named attraction."""
+    return _COUNT.sub(" ", _SHORT.sub(" ", _DATE_RE.sub(" ", text)))
+
+
 def _md(raw):
     month = re.search(_MONTH, raw, re.IGNORECASE)
     if month:

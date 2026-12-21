@@ -16,15 +16,16 @@ STYLES = ("", "food", "planner", "explorer", "slow")
 MAX_DAYS = 14
 MAX_STOPS = 42
 MAX_PER_DAY = 5
+FOOD = r"\b(?:food|dining|markets?)\b|小吃|美食|菜场"
 THEMES = (
-    r"garden|园林|花园",
-    r"museum|博物馆",
-    r"temple|pagoda|monastery|寺|塔",
-    r"canal|street|road|lane|街|巷|运河",
-    r"mountain|hill|peak|hike|山|徒步",
-    r"food|dining|market|小吃|美食|菜场",
-    r"lake|river|water|湖|江|河",
-    r"mosque|清真寺",
+    r"\bgardens?\b|园林|花园",
+    r"\bmuseums?\b|博物馆",
+    r"\bmosques?\b|清真寺",
+    r"\b(?:temples?|pagodas?|monastery|monasteries)\b|寺|塔",
+    r"\b(?:canal|street|road|lane)s?\b|街|巷|运河",
+    r"\b(?:mountain|hill|peak|hike)s?\b|山|徒步",
+    FOOD,
+    r"\b(?:lake|river|water)s?\b|湖|江|河",
 )
 
 
@@ -43,31 +44,75 @@ def aliases(p):
                 yield base
 
 
-def ranked(items, question, style):
+_QUOTES = re.compile(r"""[“"「『‘]([^“”"「」『』‘’]{1,250})[”"」』’]|(?<!\w)'([^']{1,250})'(?!\w)""")
+_BROWSE = re.compile(
+    r"\b(?:a|an|the|and|in|at|around|near|to|from|for|my|our|i|me|we|us|please|can|could|would|do|"
+    r"should|is|are|there|any|what|where|which|how|about|you|find|show|give|like|want|see|visit|"
+    r"recommend|suggest|explore|exploring|plan|trip|itinerary|places?|sights?|things|ideas|day|tour|old|"
+    r"some|have|with|both|love|tips|guide|local|slow|relaxed|weekend|parents|family|kids|"
+    r"open|focuses|on|get|stop|go|looking|walk|best|top|called|named)\b"
+    r"|有没有|什么|好玩|值得|地方|专门|哪里|哪些|怎么|如何|可以|想去|我想|看看|推荐|景点|行程|旅游|游玩|安排|"
+    r"[吗呢的有在去玩看逛到和要想请我找个游了讲]|20\d\d"
+)
+
+
+def _subject(text, area_names):
+    """Exclude location and dates before matching a category or distinctive name."""
+    rest = window.without_dates_or_duration(text)
+    for name in sorted(area_names, key=len, reverse=True):
+        rest = re.sub(r"(?<![a-z0-9])" + re.escape(name) + r"(?![a-z0-9])", " ", rest)
+    return _BROWSE.sub(" ", rest)
+
+
+def _relevant(focus, fields):
+    if not focus:
+        return True
+    # Adjacent Han pairs share a character. Allow partial overlap for short
+    # phrases. Require a majority for independent words in Latin script.
+    hits = len(focus & terms_of(place_key(fields)))
+    if all(not term.isascii() for term in focus):
+        return 2 * hits >= len(focus)
+    return 2 * hits > len(focus)
+
+
+_BRANCH = re.compile(r"\bbranch(?:es)?\b|分馆|分店|院区|校区|分园")
+
+
+def _is_specific(name, area_names):
+    """A label like 'City Museum' may just be a category in a longer question."""
+    label = _subject(place_key(name), area_names).strip()
+    return bool(label) and not any(re.fullmatch(t, label) for t in THEMES)
+
+
+def ranked(items, question, style, *, browse=False):
     text = place_key(question)
-    terms = [word for word in THEMES if re.search(word, text)]
-    theme_only = any(re.fullmatch("(?:" + word + ")s?", text) for word in terms)
-    areas = {
-        p["area"]
-        for p in items.values()
-        if any(name and mentions(question, name) for name in [p["area"], p["area_zh"]])
+    area_names = {
+        (p["area"], place_key(s)) for p in items.values() for s in (p["area"], p["area_zh"]) if s
     }
-    area_terms = {
-        token
-        for p in items.values()
-        if p["area"] in areas
-        for token in terms_of(place_key(p["area"] + " " + p["area_zh"]))
-    }
+    matching = {(area, name) for area, name in area_names if mentions(text, name)}
+    areas = {area for area, _ in matching}
+    area_labels = {name for _, name in matching}
+    quoted = {a or b for a, b in _QUOTES.findall(question)}
+    quoted = {place_key(name) for name in quoted} - area_labels
+    subject = _subject(text, area_labels) if areas else text
+    terms = []
+    for theme in THEMES:
+        if re.search(theme, subject):
+            terms.append(theme)
+            subject = re.sub(theme, " ", subject)
+    focus = terms_of(subject) if areas else set()
+    theme_only = any(re.fullmatch(word, text) for word in terms)
+    area_terms = {token for label in area_labels for token in terms_of(label)}
     query_terms = (
         terms_of(text) - area_terms - {"the", "and", "for", "can", "with", "from", "that", "you"}
     )
 
-    def score(p):
-        full_name = any(mentions(question, s) for s in aliases(p))
+    def score(p, specific):
         tokens = terms_of(place_key(p["name"] + " " + p["zh"]))
         overlap = len(query_terms & tokens)
         blob = " ".join([p["name"], p["zh"], p["kind"], p["description"], p["description_zh"]])
         matches = sum(bool(re.search(word, blob, re.IGNORECASE)) for word in terms)
+        relevant = _relevant(focus, blob)
         preferred = (
             style == "planner"
             and any(n["topic"] == "booking" for n in p["notes"])
@@ -76,16 +121,40 @@ def ranked(items, question, style):
             or style == "food"
             and (
                 any(n["topic"] == "food" for n in p["notes"])
-                or bool(re.search(THEMES[5], blob, re.IGNORECASE))
+                or bool(re.search(FOOD, blob, re.IGNORECASE))
             )
         )
-        return (bool(full_name), overlap, matches, preferred, bool(p["notes"]), bool(p["point"]))
+        flags = (specific, overlap, matches, preferred, bool(p["notes"]), bool(p["point"]))
+        return flags, relevant
 
-    matched = []
+    # A city can scope a search, but cannot stand in for the venue being sought.
+    # A city entered on its own in the trip form explicitly opens the whole area.
+    named, matched, generic_names = [], [], []
+    branch = bool(_BRANCH.search(text))
     for p in items.values():
-        flags = score(p)
-        if (areas and p["area"] in areas) or flags[0] or (theme_only and flags[2]):
+        if areas and p["area"] not in areas:
+            continue
+        names = {place_key(n) for n in aliases(p)}
+        if quoted and not names.intersection(quoted):
+            continue
+        hits = {n for n in names if mentions(text, n)}
+        # A parent venue does not identify the branch a traveller requested.
+        if branch and not any(_BRANCH.search(n) for n in hits):
+            continue
+        specific = bool(quoted) or any(_is_specific(n, area_labels) for n in hits)
+        flags, relevant = score(p, specific)
+        if hits:
+            generic_names.append((flags, p))
+        if specific or (hits and not focus):
+            named.append((flags, p))
+        if browse and areas:
             matched.append((flags, p))
+        elif (areas and relevant and (not terms or flags[2])) or (theme_only and flags[2]):
+            matched.append((flags, p))
+    if named and not browse:
+        matched = named
+    elif not matched:
+        matched = generic_names
     matched.sort(key=lambda t: t[0], reverse=True)
     return [row for _, row in matched]
 
@@ -242,7 +311,11 @@ def suggestions(items, request):
         years = [int(y) for y in re.findall(r"(?<!\d)(20\d\d)(?!\d)", text)]
         if years:
             end = max(end, date(max(years), 12, 31))
-    picks = ranked(items, text, style)
+    dest = place_key(request["question"].split("\n", 1)[0])
+    browse = request.get("mode") in FORMATS and any(
+        dest == place_key(name) for p in items.values() for name in (p["area"], p["area_zh"]) if name
+    )
+    picks = ranked(items, text, style, browse=browse)
     return {
         "ids": [p["id"] for p in picks[:MAX_STOPS]],
         "count": days,

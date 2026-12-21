@@ -30,6 +30,10 @@ python3 -B collect.py wiki suzhou --area Suzhou --area-zh 苏州 \
 
 Use 1–18 exact English article titles per group. The collector checks country statements, uses entity IDs, and only sets a point for a unique usable Earth coordinate after rank filtering. A point for a museum could still be across town or at a different branch. Check it on a map. The area label is yours. The collector does not establish district membership.
 
+**If one title fails, the whole group stays unpublished.** A search can find a Wikipedia article before it has a matching Wikidata entity. An entity can also lack a current country statement. For `unresolved title #3` check the third title after `--titles`, including the spelling and redirects. For an entity warning, look up its Q number on Wikidata and inspect the country field (P17). Neither warning establishes that a venue is closed or absent.
+
+Keep unresolved titles on a review list with the reason. On a first import, retry a smaller set of checked titles and review the resulting change. On a refresh, keep the previous group active until you have resolved the discrepancy. Dropping a title from the same group proposes a deletion. If an editor later verifies it independently, import a separate manual record with the original source after checking for duplicates. Never substitute a nearby venue or renew an expired note just to clear the queue.
+
 Another optional adapter is `python3 -B collect.py unesco`. This stages the China subset of UNESCO’s [World Heritage List](https://data.unesco.org/explore/dataset/whc001/information/). A serial property may contain several sites and have no single pin. Treat the entries as an index. The adapter stops on an unexpectedly small or truncated result. Check overlap with existing places across providers. Different identifiers may mean the same attraction.
 
 Each call stores a raw input and a candidate locally. The candidate includes the current library digest, source digest, acquisition specification and normalized records. Inspect the entire change report, including deletions. Apply one group before staging the next.

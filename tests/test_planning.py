@@ -12,7 +12,7 @@ from guide.planner import build, checked_days, ranked, suggestions
 from guide.retrieval import Route, invoke, route_preview
 from guide.text import plan_json
 from guide.window import bounds
-from tests.examples import fictional, record
+from tests.examples import fictional, record, venue
 
 
 def tool(name="check_evidence", args=None):
@@ -77,6 +77,70 @@ class Planning(TestCase):
         stops = route_preview(self.items, data)["days"][0]["stops"]
         self.assertNotEqual(stops[1]["id"], "grove")
         self.assertCountEqual([p["id"] for p in stops], data.ids)
+
+    def test_browsing_and_looking_for_a_specific_place(self):
+        for query in (
+            "Amber Bay",
+            "Two days in Amber Bay",
+            "琥珀湾玩两天",
+            "What should I see in Amber Bay?",
+            "Amber Bay, June 1 to June 3, with my parents",
+            "I want a slow itinerary for Amber Bay",
+            "琥珀湾有什么好玩的地方？",
+        ):
+            with self.subTest(query=query):
+                self.assertEqual(len(ranked(self.items, query, "")), 4)
+        for query in ("Amber Bay gardens", "琥珀湾的花园", "“Paper Garden” in Amber Bay"):
+            with self.subTest(query=query):
+                self.assertEqual([p["id"] for p in ranked(self.items, query, "")], ["grove"])
+        for query in (
+            "琥珀湾有没有海洋馆",
+            "A planetarium in Blue Hollow",
+            "“Winter Garden” in Amber Bay",
+        ):
+            with self.subTest(query=query):
+                self.assertFalse(ranked(self.items, query, "planner"))
+                self.assertFalse(suggestions(self.items, {"question": query})["ids"])
+        ideas = {"question": "Amber Bay\n2 days, gardens and local culture", "mode": "ideas"}
+        self.assertEqual(len(suggestions(self.items, ideas)["ids"]), 4)
+        self.assertFalse(
+            suggestions(self.items, {"question": "“Unknown Grove” in Amber Bay", "mode": "timed"})["ids"]
+        )
+
+    def test_named_result_does_not_pad_with_area_neighbours(self):
+        for query in (
+            "Museum of Reeds, Amber Bay",
+            "琥珀湾的芦苇馆",
+            "How do I visit ‘Museum of Reeds’?",
+        ):
+            with self.subTest(query=query):
+                self.assertEqual([p["id"] for p in ranked(self.items, query, "")], ["reeds"])
+        self.assertFalse(ranked(self.items, "Paper Garden in Blue Hollow", ""))
+        self.assertFalse(ranked(self.items, "Blue Hollow’s Otter Cinema", ""))
+        self.assertFalse(ranked(self.items, "Blue Hollow's “Otter Cinema”", ""))
+
+    def test_a_city_and_a_category_can_also_spell_a_name(self):
+        data = fictional()
+        data["guide"]["places"].append(
+            venue("local", "Amber Bay Museum", "琥珀湾博物馆", summary="history museum")
+        )
+        items = index(data)
+        for question, expected in (
+            ("Which Amber Bay museum focuses on music?", "reeds"),
+            ("Amber Bay Museum", "local"),
+            ("How far is “Amber Bay Museum”?", "local"),
+        ):
+            with self.subTest(question=question):
+                self.assertEqual([p["id"] for p in ranked(items, question, "")], [expected])
+
+    def test_branch_needs_its_own_record(self):
+        query = "Museum of Reeds North Branch in Amber Bay"
+        self.assertFalse(ranked(self.items, query, ""))
+        self.assertFalse(ranked(self.items, "琥珀湾的芦苇馆东区分馆", ""))
+        data = fictional()
+        data["guide"]["places"].append(venue("north", "Museum of Reeds North Branch", "芦苇馆北分馆"))
+        self.assertEqual([p["id"] for p in ranked(index(data), query, "")], ["north"])
+        self.assertFalse(ranked(index(data), "Museum of Reeds South Branch in Amber Bay", ""))
 
     def test_no_silent_truncation(self):
         for ids in [[], ["unknown"], ["reeds", "reeds"], list(self.items)]:
