@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fffdf5" />
+    <title>PandaBuddy · China travel planner</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="/leaflet.css" />
+    <link rel="stylesheet" href="/crew.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/leaflet.js"></script>
+    <script defer src="/ui.js"></script>
+    <script defer src="/crew.js"></script>
+    <script defer src="/planner.js"></script>
+    <script defer src="/image.js"></script>
+    <script defer src="/library.js"></script>
+    <script defer src="/map.js"></script>
+    <script defer src="/app.js"></script>
+  </head>
+  <body class="crew">
+    <header>
+      <button id="home"><img src="/logo.svg" alt="" width="41" />PandaBuddy</button>
+      <nav>
+        <button id="new"><i data-i="plus"></i><span>New trip</span></button>
+        <button id="saved"><i data-i="bookmark"></i><span>Saved</span></button>
+        <button id="history"><i data-i="history"></i><span>History</span></button>
+        <button id="language"><i data-i="globe"></i><span>中文</span></button>
+      </nav>
+    </header>
+    <main>
+      <section id="landing">
+        <div id="intro"></div>
+        <div class="intro-actions">
+          <button class="primary" id="plan"><i data-i="layers"></i><span>Plan a trip</span></button>
+          <button class="soft" id="browse"><i data-i="place"></i><span>Explore places</span></button>
+        </div>
+      </section>
+      <section id="messages" aria-label="Conversation" hidden></section>
+      <div id="busy" role="status" hidden><img src="/logo.svg" width="30" alt="" /><span></span></div>
+      <div id="dock">
+        <form id="composer">
+          <textarea
+            rows="1"
+            id="question"
+            maxlength="1200"
+            required
+            placeholder="Ask Bao about China…"
+            aria-label="Message"
+          ></textarea>
+          <button id="send" type="submit" class="primary" aria-label="Send"><i data-i="up"></i></button>
+        </form>
+        <div class="meta">
+          <button id="status"><i data-i="info"></i><span>Connecting…</span></button>
+          <a
+            id="source"
+            href="https://github.com/SamFangshan/PandaBuddy-Community"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Source code ↗</a
+          >
+        </div>
+      </div>
+    </main>
+    <dialog id="panel" aria-labelledby="panelTitle">
+      <div class="dialog-bar">
+        <h2 id="panelTitle"></h2>
+        <button id="close" aria-label="Close"><i data-i="x"></i></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast" hidden role="status"></div>
+    <noscript>PandaBuddy needs JavaScript to display places and edit itineraries.</noscript>
+  </body>
+</html>

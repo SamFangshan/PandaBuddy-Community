@@ -1,0 +1,5 @@
+-r requirements.txt
+-r requirements-mcp.txt
+-r requirements-export.txt
+httpx==0.29.0
+ruff==0.17.8

@@ -1,0 +1,17 @@
+**
+!Dockerfile
+!LICENSE
+!requirements.txt
+!requirements-export.txt
+!server.py
+!documents.py
+!guide/
+!guide/*.py
+!assets/
+!assets/trip-bao.png
+!web/
+!web/*.js
+!web/*.svg
+!web/*.css
+!web/leaflet-LICENSE.txt
+!web/index.html

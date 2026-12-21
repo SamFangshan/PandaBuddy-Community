@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <meta
+    name="description"
+    content="See how PandaBuddy turns a small, reviewed local guide into an editable two-day itinerary, complete with sources and a map."
+  />
+  <title>PandaBuddy Community — Two days in Suzhou</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #fbfaf3;
+      color: #153a32;
+      font:
+        16px/1.5 -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        sans-serif;
+    }
+    main {
+      width: min(96%, 1080px);
+      margin: auto;
+      padding: 18px 16px 48px;
+    }
+    header,
+    footer,
+    nav,
+    .intro,
+    .controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header {
+      padding-bottom: 13px;
+      border-bottom: 1px solid #c8dcd1;
+    }
+    header strong {
+      font-size: 20px;
+      letter-spacing: -0.8px;
+    }
+    nav {
+      gap: 22px;
+    }
+    a,
+    button {
+      color: #075b49;
+      font-weight: 600;
+      text-underline-offset: 4px;
+    }
+    h1 {
+      font-size: clamp(29px, 4.2vw, 44px);
+      line-height: 1.12;
+      letter-spacing: -0.045em;
+      margin: 0;
+    }
+    .intro {
+      margin: 22px 0 16px;
+    }
+    .intro span,
+    footer {
+      color: #45625a;
+      font-size: 14px;
+    }
+    figure {
+      margin: 0;
+      background: #103a31;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 7px 28px #17383116;
+    }
+    video {
+      width: 100%;
+      aspect-ratio: 1440 / 904;
+      max-height: max(340px, 69vh);
+      display: block;
+      background: #103a31;
+    }
+    video::cue {
+      font-size: 94%;
+      background: #103a31e6;
+    }
+    .controls {
+      margin: 17px 0 8px;
+      justify-content: flex-start;
+      gap: 9px;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid #b5cfc2;
+      border-radius: 8px;
+      padding: 6px 11px;
+      background: #fff;
+    }
+    button small {
+      margin-right: 0.55em;
+      font-variant-numeric: tabular-nums;
+      color: #45625a;
+    }
+    button:hover,
+    button:focus-visible,
+    button[aria-current='true'] {
+      background: #d9eddc;
+      border-color: #267961;
+    }
+    details {
+      margin: 22px 0;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+    }
+    p {
+      max-width: 77ch;
+    }
+    li {
+      margin: 0.5em 0;
+    }
+    footer {
+      border-top: 1px solid #c8dcd1;
+      padding-top: 14px;
+    }
+    @media (max-width: 620px) {
+      main {
+        width: 100%;
+        padding: 14px;
+      }
+      header strong {
+        width: 100%;
+      }
+      .intro {
+        margin: 18px 0 12px;
+      }
+      button {
+        font-size: 0.9rem;
+      }
+      .controls {
+        gap: 7px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <strong>PandaBuddy Community</strong>
+      <nav>
+        <a href="https://github.com/SamFangshan/PandaBuddy-Community">Source on GitHub</a
+        ><a
+          href="https://docs.google.com/forms/d/e/1FAIpQLScg3aKdU_6Rlnt0Fso5yP-fX52WWFnV63vNqQwKnPXY4wJstQ/viewform?usp=header"
+          >Request private preview ↗</a
+        >
+      </nav>
+    </header>
+    <div class="intro">
+      <h1>Two days in Suzhou</h1>
+      <span>Desktop demo · 1 min 13 sec · English captions · 中文字幕可选</span>
+    </div>
+    <figure>
+      <video
+        id="player"
+        controls
+        playsinline
+        preload="metadata"
+        poster="cover.png"
+        aria-label="Plan a two-day trip, check sources, revise a route and export a copy"
+      >
+        <source src="demo.mp4" type="video/mp4" />
+        <track kind="subtitles" srclang="zh-CN" label="简体中文" src="demo.zh-CN.vtt" />
+        <track kind="captions" srclang="en" label="English transcript" src="demo.en.vtt" />
+        <a href="demo.mp4">Download the recording</a>
+      </video>
+    </figure>
+    <div class="controls" aria-label="Jump to a chapter" role="group">
+      <button data-t="0"><small>0:00</small>Choose places</button>
+      <button data-t="15.16"><small>0:15</small>Check sources</button>
+      <button data-t="23.4"><small>0:23</small>Compare plans</button>
+      <button data-t="37.08"><small>0:37</small>Map</button>
+      <button data-t="48.36"><small>0:48</small>Edit &amp; save</button>
+      <button data-t="59.92"><small>0:59</small>Export</button>
+    </div>
+    <details>
+      <summary>Read the walkthrough</summary>
+      <p>
+        The traveller asks for gardens and museums in Suzhou and chooses five places for two days. Each
+        suggestion comes from a small guide collected for this demonstration. Look inside the museum entry to
+        find a reservation source, the date it was checked and the next review date.
+      </p>
+      <p>
+        The same stops appear with or without estimated times. There is a booking note for the museum, but the
+        guide has no verified return arrangement. The checklist prompts the traveller to confirm the last
+        pickup with the operator.
+      </p>
+      <p>
+        On the map, the traveller selects Day 1, compares the Chinese names, changes the stop order and adds a
+        booking reminder. The original stays in the conversation. The edited itinerary is saved in this
+        browser and previewed as a phone image. PDF and editable Word formats are available too.
+      </p>
+      <p>
+        Recorded with the optional model and street map enabled. Playback was accelerated. The guide changes
+        over time and is not included in the source code. The times are estimates. Check current details with
+        each venue before travelling.
+      </p>
+      <a href="demo.en.vtt">English VTT</a> · <a href="demo.zh-CN.vtt" lang="zh-CN">中文字幕 VTT</a>
+    </details>
+    <footer>
+      <span
+        >Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> ·
+        Leaflet</span
+      ><a href="demo.mp4" download="PandaBuddy.mp4">Download MP4</a>
+    </footer>
+  </main>
+  <script>
+    const video = document.getElementById('player'),
+      chapters = Array.from(document.querySelectorAll('button[data-t]'))
+    for (const button of chapters)
+      button.addEventListener('click', () => {
+        video.currentTime = Number(button.dataset.t)
+        video.play().catch(() => {
+          video.focus()
+        })
+      })
+    function indicate() {
+      const active = chapters.filter((b) => Number(b.dataset.t) <= video.currentTime).pop()
+      for (const b of chapters) b.setAttribute('aria-current', String(b === active))
+    }
+    video.ontimeupdate = indicate
+    indicate()
+  </script>
+</html>
